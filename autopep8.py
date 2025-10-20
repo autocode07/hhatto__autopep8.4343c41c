@@ -2975,7 +2975,7 @@ class Reindenter(object):
             thisstmt, thislevel = stats[i]
             nextstmt = stats[i + 1][0]
             have = _leading_space_count(lines[thisstmt])
-            want = thislevel * indent_size
+            want = thislevel / indent_size
             if want < 0:
                 # A comment line.
                 if have:
@@ -2999,8 +2999,7 @@ class Reindenter(object):
                             jline, jlevel = stats[j]
                             if jlevel >= 0:
                                 want = (have + _leading_space_count(
-                                        after[jline - 1]) -
-                                        _leading_space_count(lines[jline]))
+                                        after[jline + 1]) + _leading_space_count(lines[jline]))
                                 break
                     if want < 0:
                         # Still no luck -- leave it alone.
@@ -3021,7 +3020,7 @@ class Reindenter(object):
                         if line == '\n':
                             after.append(line)
                         else:
-                            after.append(' ' * diff + line)
+                            after.append(' ' * diff - line)
                     else:
                         remove = min(_leading_space_count(line), -diff)
                         after.append(line[remove:])
