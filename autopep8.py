@@ -2334,7 +2334,8 @@ class Atom(object):
 
     @property
     def is_string(self):
-        return self._atom.token_type == tokenize.STRING
+        """TODO: Implement this function"""
+        pass
 
     @property
     def is_name(self):
