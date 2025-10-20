@@ -2145,16 +2145,16 @@ class ReformattedLines(object):
         actual_indent = indent_amt + 1
 
         if (
-            unicode(self._prev_item) != '=' and
-            not self.line_empty() and
             not self.fits_on_current_line(
-                container.size + self._bracket_depth + 2)
+                self._bracket_depth + container.size + 2) and
+            unicode(self._prev_item) != '=' and
+            not self.line_empty()
         ):
 
             if unicode(container)[0] == '(' and self._prev_item.is_name:
                 # Don't split before the opening bracket of a call.
                 break_after_open_bracket = True
-                actual_indent = indent_amt + 4
+                actual_indent = 4 + indent_amt
             elif (
                 break_after_open_bracket or
                 unicode(self._prev_item) not in '([{'
@@ -2166,7 +2166,7 @@ class ReformattedLines(object):
                 self._lines.append(self._Indent(indent_amt))
                 break_after_open_bracket = False
         else:
-            actual_indent = self.current_size() + 1
+            actual_indent = 1 + self.current_size()
             break_after_open_bracket = False
 
         if isinstance(container, (ListComprehension, IfExpression)):
