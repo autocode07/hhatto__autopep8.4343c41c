@@ -1735,15 +1735,70 @@ def find_newline(source):
 
 def _get_indentword(source):
     """Return indentation type."""
-    indent_word = '    '  # Default in case source has no indentation
-    try:
-        for t in generate_tokens(source):
-            if t[0] == token.INDENT:
-                indent_word = t[1]
-                break
-    except (SyntaxError, tokenize.TokenError):
-        pass
-    return indent_word
+    if not source:
+        return ' ' * DEFAULT_INDENT_SIZE
+    
+    # Count different types of indentation
+    space_indents = {}  # Maps number of spaces to count
+    tab_count = 0
+    
+    lines = source.splitlines()
+    
+    for line in lines:
+        if not line.strip():  # Skip empty lines
+            continue
+            
+        # Count leading whitespace
+        leading_whitespace = len(line) - len(line.lstrip(' \t'))
+        if leading_whitespace == 0:  # No indentation
+            continue
+            
+        # Check if line starts with tabs
+        if line.startswith('\t'):
+            tab_count += 1
+        # Check if line starts with spaces
+        elif line.startswith(' '):
+            # Count leading spaces
+            spaces = 0
+            for char in line:
+                if char == ' ':
+                    spaces += 1
+                else:
+                    break
+            if spaces > 0:
+                space_indents[spaces] = space_indents.get(spaces, 0) + 1
+    
+    # If tabs are used, prefer tabs
+    if tab_count > 0:
+        # Check if tabs are more common than spaces
+        total_space_lines = sum(space_indents.values())
+        if tab_count >= total_space_lines:
+            return '\t'
+    
+    # Find the most common space indentation
+    if space_indents:
+        # Find the GCD-like pattern for space indentation
+        indent_sizes = []
+        for spaces, count in space_indents.items():
+            # Consider indentations that appear frequently
+            if count > 1 or len(space_indents) == 1:
+                indent_sizes.append(spaces)
+        
+        if indent_sizes:
+            # Find the smallest positive indentation that could be a unit
+            min_indent = min(indent_sizes)
+            
+            # Common indentation sizes to check
+            for size in [2, 4, 8]:
+                if size <= min_indent and all(spaces % size == 0 for spaces in indent_sizes):
+                    return ' ' * size
+            
+            # If no common pattern, use the minimum
+            if min_indent > 0:
+                return ' ' * min_indent
+    
+    # Default to 4 spaces
+    return ' ' * DEFAULT_INDENT_SIZE
 
 
 def _get_indentation(line):
