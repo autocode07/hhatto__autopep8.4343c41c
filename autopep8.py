@@ -2357,7 +2357,7 @@ class Atom(object):
         return len(self._atom.token_string)
 
 
-class Container(object):
+class Container():
 
     """Base class for all container types."""
 
