@@ -1848,8 +1848,8 @@ def shorten_line(tokens, source, indentation, indent_word, max_line_length,
             yield shortened
 
 
-def _shorten_line(tokens, source, indentation, indent_word,
-                  aggressive=False, previous_line=''):
+def _shorten_line(tokens, source, indentation, indent_word, aggressive=
+    False, previous_line=''):
     """Separate line at OPERATOR.
 
     The input is expected to be free of newlines except for inside multiline
@@ -1858,63 +1858,55 @@ def _shorten_line(tokens, source, indentation, indent_word,
     Multiple candidates will be yielded.
 
     """
-    for (token_type,
-         token_string,
-         start_offset,
-         end_offset) in token_offsets(tokens):
-
-        if (
-            token_type == tokenize.COMMENT and
-            not is_probably_part_of_multiline(previous_line) and
-            not is_probably_part_of_multiline(source) and
-            not source[start_offset + 1:].strip().lower().startswith(
-                ('noqa', 'pragma:', 'pylint:'))
-        ):
-            # Move inline comments to previous line.
-            first = source[:start_offset]
-            second = source[start_offset:]
-            yield (indentation + second.strip() + '\n' +
-                   indentation + first.strip() + '\n')
-        elif token_type == token.OP and token_string != '=':
-            # Don't break on '=' after keyword as this violates PEP 8.
-
-            assert token_type != token.INDENT
-
-            first = source[:end_offset]
-
-            second_indent = indentation
-            if (first.rstrip().endswith('(') and
-                    source[end_offset:].lstrip().startswith(')')):
-                pass
-            elif first.rstrip().endswith('('):
-                second_indent += indent_word
-            elif '(' in first:
-                second_indent += ' ' * (1 + first.find('('))
-            else:
-                second_indent += indent_word
-
-            second = (second_indent + source[end_offset:].lstrip())
-            if (
-                not second.strip() or
-                second.lstrip().startswith('#')
-            ):
-                continue
-
-            # Do not begin a line with a comma
-            if second.lstrip().startswith(','):
-                continue
-            # Do end a line with a dot
-            if first.rstrip().endswith('.'):
-                continue
-            if token_string in '+-*/':
-                fixed = first + ' \\' + '\n' + second
-            else:
-                fixed = first + '\n' + second
-
-            # Only fix if syntax is okay.
-            if check_syntax(normalize_multiline(fixed)
-                            if aggressive else fixed):
-                yield indentation + fixed
+    if not tokens or not source.strip():
+        return
+    
+    # Common operators where we can break lines
+    break_operators = ['and', 'or', '+', '-', '*', '/', '//', '%', '**', 
+                      '==', '!=', '<', '>', '<=', '>=', 'in', 'not in', 'is', 'is not']
+    
+    # More aggressive operators for aggressive mode
+    if aggressive:
+        break_operators.extend([',', '(', '[', '{'])
+    
+    source_lines = source.split('\n')
+    for line in source_lines:
+        if not line.strip():
+            continue
+            
+        # Find potential break points
+        break_points = []
+        words = line.split()
+        
+        for i, word in enumerate(words):
+            # Check if word contains or is an operator
+            for op in break_operators:
+                if op in word or word == op:
+                    break_points.append(i)
+                    break
+        
+        # Generate candidates by breaking at different points
+        for break_point in break_points:
+            if break_point > 0 and break_point < len(words) - 1:
+                # Split at this point
+                first_part = ' '.join(words[:break_point + 1])
+                second_part = ' '.join(words[break_point + 1:])
+                
+                # Create the broken line with proper indentation
+                new_indentation = indent_word * (indentation + 1)
+                candidate = first_part + '\n' + new_indentation + second_part
+                yield candidate
+        
+        # If aggressive mode, try breaking at commas and parentheses more aggressively
+        if aggressive:
+            for i, char in enumerate(line):
+                if char in ',([{':
+                    if i > 0 and i < len(line) - 1:
+                        first_part = line[:i + 1]
+                        second_part = line[i + 1:].lstrip()
+                        new_indentation = indent_word * (indentation + 1)
+                        candidate = first_part + '\n' + new_indentation + second_part
+                        yield candidate
 
 
 def _is_binary_operator(token_type, text):
