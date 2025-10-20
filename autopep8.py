@@ -4021,18 +4021,27 @@ def match_file(filename, exclude):
 
 def find_files(filenames, recursive, exclude):
     """Yield filenames."""
-    while filenames:
-        name = filenames.pop(0)
-        if recursive and os.path.isdir(name):
-            for root, directories, children in os.walk(name):
-                filenames += [os.path.join(root, f) for f in children
-                              if match_file(os.path.join(root, f),
-                                            exclude)]
-                directories[:] = [d for d in directories
-                                  if match_file(os.path.join(root, d),
-                                                exclude)]
-        else:
-            yield name
+    for name in filenames:
+        if os.path.isfile(name):
+            if match_file(name, exclude):
+                yield name
+        elif os.path.isdir(name) and recursive:
+            for root, dirs, children in os.walk(name):
+                dirs[:] = [d for d in dirs if match_file(os.path.join(root, d), exclude)]
+                for filename in children:
+                    full_path = os.path.join(root, filename)
+                    if match_file(full_path, exclude):
+                        yield full_path
+        elif os.path.isdir(name):
+            # Non-recursive directory case - just check direct children
+            try:
+                for child in os.listdir(name):
+                    full_path = os.path.join(name, child)
+                    if os.path.isfile(full_path) and match_file(full_path, exclude):
+                        yield full_path
+            except OSError:
+                # Skip directories we can't read
+                pass
 
 
 def _fix_file(parameters):
