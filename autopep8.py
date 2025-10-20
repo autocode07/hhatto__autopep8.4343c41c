@@ -1927,7 +1927,7 @@ Token = collections.namedtuple('Token', ['token_type', 'token_string',
                                          'spos', 'epos', 'line'])
 
 
-class ReformattedLines(object):
+class ReformattedLines():
 
     """The reflowed lines of atoms.
 
@@ -1953,7 +1953,7 @@ class ReformattedLines(object):
         def size(self):
             return self._indent_amt
 
-    class _Space(object):
+    class _Space():
 
         """Represent a space in the atom stream."""
 
