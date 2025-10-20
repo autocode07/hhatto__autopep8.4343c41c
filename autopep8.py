@@ -2638,8 +2638,6 @@ def _parse_tokens(tokens):
 
     index = 0
     parsed_tokens = []
-
-    num_tokens = len(tokens)
     while index < num_tokens:
         tok = Token(*tokens[index])
 
@@ -2649,7 +2647,6 @@ def _parse_tokens(tokens):
             break
 
         if tok.token_string in '([{':
-            (container, index) = _parse_container(tokens, index)
             if not container:
                 return None
             parsed_tokens.append(container)
