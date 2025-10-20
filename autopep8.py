@@ -1748,11 +1748,10 @@ def _get_indentword(source):
 
 def _get_indentation(line):
     """Return leading whitespace."""
-    if line.strip():
-        non_whitespace_index = len(line) - len(line.lstrip())
-        return line[:non_whitespace_index]
-
-    return ''
+    for i, char in enumerate(line):
+        if char not in ' \t':
+            return line[:i]
+    return line
 
 
 def get_diff_text(old, new, filename):
