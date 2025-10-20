@@ -3028,15 +3028,6 @@ class Reindenter(object):
 
         return ''.join(after)
 
-    def getline(self):
-        """Line-getter for tokenize."""
-        if self.index >= len(self.lines):
-            line = ''
-        else:
-            line = self.lines[self.index]
-            self.index += 1
-        return line
-
 
 def _reindent_stats(tokens):
     """Return list of (lineno, indentlevel) pairs.
